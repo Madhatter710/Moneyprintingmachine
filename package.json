@@ -87,7 +87,7 @@
     "agency-orchestrator": "^0.19.2",
     "cors": "2.8.6",
     "express": "5.2.1",
-    "msedge-tts": "^2.0.7",
+    "msedge-tts": "^2.1.1",
     "multer": "2.4.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -106,5 +106,12 @@
   },
   "bin": {
     "openshorts": "bin/openshorts.mjs"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "msedge-tts@2.0.7": true
+  },
+  "optionalDependencies": {
+    "@typescript/typescript-android-arm64": "^7.1.0-beta"
   }
 }

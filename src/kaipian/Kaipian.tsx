@@ -69,7 +69,7 @@ export const Kaipian = () => {
   // 字幕六项（字体/位置/颜色/大小/描边/背景）。同类项目把这几项都放出来是有道理的：
   // 各平台的字幕风格差别很大，创作者对这个很敏感；我们原来只有 3 套写死的预设。
   const [capStyle, setCapStyle] = useState<{font?: string; size?: number; color?: string; outline?: string; outlineW?: number; position?: string; box?: boolean}>({});
-  const [source, setSource] = useState<'stock' | 'solid'>('stock');
+  const [source, setSource] = useState<'cloud' | 'solid'>('cloud');
   const [localDir, setLocalDir] = useState('');
   const [aoStatus, setAoStatus] = useState<{hasTextKey: boolean; saved: string[]; envs: string[]; aoHome: string} | null>(null);
   const [cfg, setCfg] = useState<{stock: {hasPexels: boolean; hasPixabay: boolean; pexelsKey: string; pixabayKey: string}; outputDir: string} | null>(null);
@@ -514,7 +514,7 @@ export const Kaipian = () => {
         <SrcCard k="cloud" label={t('云端出片')} hint={t('秘塔 / 火山 / Agnes … · 按秒计费（M2）')}/>
       </div>
       <div className="kp-row">
-        <label>{t('本次画面')}<select value={source} onChange={(e) => setSource(e.target.value as any)}><option value="stock">{t('素材库（找不到时用纯色底）')}</option><option value="solid">{t('只用纯色底 + 大字幕（最快，测试用）')}</option></select></label>
+        <label>{t('本次画面')}<select value={source} onChange={(e) => setSource(e.target.value as any)}><option value="cloud">Cloud AI (Gemini)</option><option value="stock">{t('素材库（找不到时用纯色底）')}</option><option value="solid">{t('只用纯色底 + 大字幕（最快，测试用）')}</option></select></label>
         <label>{t('本地素材夹（可选）')}<input value={localDir} onChange={(e) => setLocalDir(e.target.value)} placeholder={t('/path/to/我的素材（文件名或同名 .txt 里的关键词会被匹配）')}/></label>
       </div>
       {gen && gen.cliFound && !gen.ok && <details className="kp-keys">

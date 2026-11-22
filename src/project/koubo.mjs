@@ -67,7 +67,7 @@ export function buildKouboProject(aoResult, { id, topic, inputs = {}, output = {
     output,
     voice: { provider: 'edge-tts', voice: defaults.voice ?? spec.voice, rate: 1.0 },
     captions: { preset: defaults.captionPreset ?? 'douyin', maxChars: defaults.captionMaxChars ?? spec.captionMaxChars, style: defaults.captionStyle ?? {} },
-    defaults: { visualSource: defaults.visualSource ?? 'stock', cutEverySec: defaults.cutEverySec ?? 4, localDirs: defaults.localDirs ?? [] },
+    defaults: { visualSource: defaults.visualSource ?? 'cloud', cutEverySec: defaults.cutEverySec ?? 4, localDirs: defaults.localDirs ?? [] },
     bgm: defaults.bgm ? { file: defaults.bgm, volume: 0.2 } : null,
     shots,
     publish: { titles: meta.titles ?? [], tags: meta.tags ?? [], note: meta.publishNote ?? '', aiLabel: true, aiLabelText: meta.aiLabel ?? (L === 'en' ? 'This video contains AI-generated content' : '本视频含 AI 生成内容'),
