@@ -673,8 +673,8 @@ kaipian.get('/drama/run', (req, res) => {
   const args = [cli, 'run', wf, '--output', runsDir, ...inputArgs(inputs)];
   const seed = usesCardPortrait ? cards.writeSeedRun(card, { inputs }) : null;
   const llmArgs = [];
-  const pv = flagVal(q.provider); if (pv) llmArgs.push('--provider', pv);
-  const md = flagVal(q.model); if (md) llmArgs.push('--model', md);
+  const pv = flagVal(q.provider) ?? readConfig().text?.provider; if (pv) llmArgs.push('--provider', pv);
+  const md = flagVal(q.model) ?? readConfig().text?.model; if (md) llmArgs.push('--model', md);
   const vp = flagVal(q.verify_provider); if (vp) llmArgs.push('--verify-provider', vp, '--verify-model', flagVal(q.verify_model) ?? '');
   if (seed && !wantKeyframes) args.push('--resume', seed);
   args.push(...llmArgs);

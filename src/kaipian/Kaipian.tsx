@@ -40,7 +40,7 @@ export const Kaipian = () => {
   const [ratio, setRatio] = useState('16:9');
   const [tier, setTier] = useState<'local' | 'cloud'>('cloud');
   const [dramaOpts, setDramaOpts] = useState<{localReady: boolean; cloudProviders: string[]; doctor: string[]} | null>(null);
-  const [cloud, setCloud] = useState({video_provider: 'apimart', video_model: 'veo3.1-fast', video_resolution: '720p', video_duration: '8', image_provider: '', image_model: ''});
+  const [cloud, setCloud] = useState({video_provider: 'nvidia_flux', video_model: 'veo3.1-fast', video_resolution: '720p', video_duration: '8', image_provider: '', image_model: ''});
   const [preflight, setPreflight] = useState<string[]>([]);
   const [localSt, setLocalSt] = useState<{ok: boolean; cliFound: boolean; memGB: number; modelsDir: string; cli: string; license: string; models: Array<{id: string; label: string; usable: boolean; present: boolean; missing: string[]; reason?: string}>} | null>(null);
   const [agree, setAgree] = useState(false);

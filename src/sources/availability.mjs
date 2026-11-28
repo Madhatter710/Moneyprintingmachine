@@ -34,8 +34,8 @@ export async function sourcesAvailability({ lang = 'zh', sdcpp } = {}) {
   const sdOk = fs.existsSync(sdcli) || has('sd-cli');
   const st = sdcpp ?? await sdcppStatus();
   const want = st.models?.find((m) => m.usable && m.present) ?? st.models?.find((m) => m.usable);
-  const videoProviders = ['metaso', 'apimart', 'agnes', 'volcengine'].filter((p) => keys[p]?.apiKey || envKey(`${p.toUpperCase()}_API_KEY`) || (p === 'volcengine' && envKey('ARK_API_KEY')));
-  const ENV_IMAGE = { openai: 'OPENAI_API_KEY', agnes: 'AGNES_API_KEY', apimart: 'APIMART_API_KEY', lanox: 'LANOX_API_KEY', volcengine: 'ARK_API_KEY', 'volcengine-plan': 'ARK_PLAN_API_KEY' };
+  const videoProviders = ['nvidia_flux', 'nvidia_qwen', 'nvidia_sd', 'nvidia', 'metaso', 'apimart', 'agnes', 'volcengine'].filter((p) => keys[p]?.apiKey || envKey(`${p.toUpperCase()}_API_KEY`) || (p === 'volcengine' && envKey('ARK_API_KEY')));
+  const ENV_IMAGE = { nvidia: 'NVIDIA_API_KEY', nvidia_text: 'NVIDIA_TEXT_API_KEY', openai: 'OPENAI_API_KEY', agnes: 'AGNES_API_KEY', apimart: 'APIMART_API_KEY', lanox: 'LANOX_API_KEY', volcengine: 'ARK_API_KEY', 'volcengine-plan': 'ARK_PLAN_API_KEY' };
   const imageProviders = [...new Set([...Object.keys(keys).filter((p) => keys[p]?.apiKey), ...Object.keys(ENV_IMAGE).filter((p) => envKey(ENV_IMAGE[p]))])];
   const localTier = memGB >= 64 ? (en ? 'Q4_K (usable)' : 'Q4_K（可用档）') : memGB >= 32 ? (en ? 'UD-Q2_K_XL (draft; ~216 s per 1.6 s clip on M2 Max 32G)' : 'UD-Q2_K_XL（草稿档，M2 Max 32G 实测 216 s / 1.6 s 片）') : memGB >= 24 ? (en ? 'Q2_K (draft)' : 'Q2_K（草稿档）') : null;
   return {
