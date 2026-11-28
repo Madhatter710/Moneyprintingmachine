@@ -198,34 +198,10 @@ export async function runKoubo(project, { outDir, log = () => {}, fetchImpl = fe
     if (!shot.visual.file && process.env.NVIDIA_API_KEY) {
       try {
         const { generateNvidiaImage } = await import('../sources/nvidia-image.mjs');
-        
-        // --- CINEMATIC DIRECTOR ENGINE ---
-        const globalStyle = "National Geographic wildlife documentary, shot on Arri Alexa 65, anamorphic lens, golden hour lighting, hyper-detailed, 8k resolution, photorealistic, color graded, film grain, shallow depth of field, bokeh background, volumetric lighting";
-        const cameraAngles = ["extreme close-up macro shot", "low angle worm's-eye view", "wide environmental shot", "top-down overhead view", "dutch angle dynamic shot", "over-the-shoulder tracking shot"];
-        const shotIndex = project.shots.indexOf(shot);
-        const cameraAngle = cameraAngles[shotIndex % cameraAngles.length];
-        
-        // Build the Pro Prompt
-        const basePrompt = shot.imagePrompt || shot.query || shot.visualIntent;
-        const proPromptA = `${basePrompt}, ${cameraAngle}, ${globalStyle}`;
-        
-        // Generate Main Image (A-Roll)
-        log(`🎬 [${shot.id}] Directing Shot ${shotIndex + 1}: ${cameraAngle}`);
-        const imgA = await generateNvidiaImage(proPromptA, { model: process.env.NVIDIA_IMAGE_MODEL || 'klein4', outDir: work, log });
-        shot.visual = { ...shot.visual, file: imgA.file, source: 'nvidia', provider: 'nvidia', model: imgA.model, kind: 'image' };
-        
-        // Generate B-Roll Image if shot is long enough (>6s) to allow a cut
-        if (shot.durationSec > 6) {
-          const nextAngle = cameraAngles[(shotIndex + 1) % cameraAngles.length];
-          const proPromptB = `${basePrompt}, ${nextAngle}, different perspective, ${globalStyle}`;
-          log(`🎬 [${shot.id}] Generating B-Roll: ${nextAngle}`);
-          try {
-            const imgB = await generateNvidiaImage(proPromptB, { model: process.env.NVIDIA_IMAGE_MODEL || 'klein4', outDir: work, log });
-            // Push to extras so the pipeline's cutEverySec logic can use it for the second half
-            extras.push({ file: imgB.file, kind: 'image', id: 'nvidia-broll', source: 'nvidia' });
-            log(`✅ [${shot.id}] B-Roll secured for mid-shot cut`);
-          } catch (e) { log(`⚠️ [${shot.id}] B-Roll failed, sticking to A-Roll: ${e.message}`); }
-        }
+        const nvPrompt = shot.imagePrompt || shot.query || shot.visualIntent || '';
+        const img = await generateNvidiaImage(nvPrompt, { model: process.env.NVIDIA_IMAGE_MODEL || 'klein4', outDir: work, log });
+        shot.visual = { ...shot.visual, file: img.file, source: 'nvidia', provider: 'nvidia', model: img.model, kind: 'image', prompt: nvPrompt };
+        log(`🖼 ${shot.id} NVIDIA ${img.model}`);
       } catch (e) { log(`NVIDIA failed (${shot.id}): ${e.message} — stock fallback`); }
     }
     const repick = !shot.visual.file;
