@@ -146,6 +146,8 @@ export async function runKoubo(project, { outDir, log = () => {}, fetchImpl = fe
 
   for (const shot of project.shots) {
     abortIfCancelled();
+    const _idx = project.shots.indexOf(shot) + 1;
+    log(T(`▶ 镜头 ${_idx}/${project.shots.length} (${shot.id})`, `▶ Shot ${_idx}/${project.shots.length} (${shot.id})`));
 
     const redo = forced?.has(shot.id) ?? false;
     const cache = shot.render ?? {};
@@ -193,6 +195,39 @@ export async function runKoubo(project, { outDir, log = () => {}, fetchImpl = fe
     // 以前这里直接 `shot.visual.file` → 原始 TypeError "Cannot read properties of undefined"，
     // 用户看不出是自己删的那行还是程序坏了。缺了就按"还没挑过"补一个空壳。
     if (!shot.visual) shot.visual = { source: project.defaults?.visualSource ?? 'cloud' };
+    if (!shot.visual.file && process.env.NVIDIA_API_KEY) {
+      try {
+        const { generateNvidiaImage } = await import('../sources/nvidia-image.mjs');
+        
+        // --- CINEMATIC DIRECTOR ENGINE ---
+        const globalStyle = "National Geographic wildlife documentary, shot on Arri Alexa 65, anamorphic lens, golden hour lighting, hyper-detailed, 8k resolution, photorealistic, color graded, film grain, shallow depth of field, bokeh background, volumetric lighting";
+        const cameraAngles = ["extreme close-up macro shot", "low angle worm's-eye view", "wide environmental shot", "top-down overhead view", "dutch angle dynamic shot", "over-the-shoulder tracking shot"];
+        const shotIndex = project.shots.indexOf(shot);
+        const cameraAngle = cameraAngles[shotIndex % cameraAngles.length];
+        
+        // Build the Pro Prompt
+        const basePrompt = shot.imagePrompt || shot.query || shot.visualIntent;
+        const proPromptA = `${basePrompt}, ${cameraAngle}, ${globalStyle}`;
+        
+        // Generate Main Image (A-Roll)
+        log(`🎬 [${shot.id}] Directing Shot ${shotIndex + 1}: ${cameraAngle}`);
+        const imgA = await generateNvidiaImage(proPromptA, { model: process.env.NVIDIA_IMAGE_MODEL || 'klein4', outDir: work, log });
+        shot.visual = { ...shot.visual, file: imgA.file, source: 'nvidia', provider: 'nvidia', model: imgA.model, kind: 'image' };
+        
+        // Generate B-Roll Image if shot is long enough (>6s) to allow a cut
+        if (shot.durationSec > 6) {
+          const nextAngle = cameraAngles[(shotIndex + 1) % cameraAngles.length];
+          const proPromptB = `${basePrompt}, ${nextAngle}, different perspective, ${globalStyle}`;
+          log(`🎬 [${shot.id}] Generating B-Roll: ${nextAngle}`);
+          try {
+            const imgB = await generateNvidiaImage(proPromptB, { model: process.env.NVIDIA_IMAGE_MODEL || 'klein4', outDir: work, log });
+            // Push to extras so the pipeline's cutEverySec logic can use it for the second half
+            extras.push({ file: imgB.file, kind: 'image', id: 'nvidia-broll', source: 'nvidia' });
+            log(`✅ [${shot.id}] B-Roll secured for mid-shot cut`);
+          } catch (e) { log(`⚠️ [${shot.id}] B-Roll failed, sticking to A-Roll: ${e.message}`); }
+        }
+      } catch (e) { log(`NVIDIA failed (${shot.id}): ${e.message} — stock fallback`); }
+    }
     const repick = !shot.visual.file;
     if (repick) project.provenance = project.provenance.filter((x) => x.shot !== shot.id);
     let clip = shot.visual.file; let chosen = null;
@@ -337,8 +372,11 @@ export async function runKoubo(project, { outDir, log = () => {}, fetchImpl = fe
     const priorSeg = cache.segmentFingerprint === sFp && cache.segment && fs.existsSync(cache.segment) ? cache.segment : null;
     const segOut = priorSeg ?? path.join(work, `${shot.id}.mp4`);
     if (priorSeg || (cache.segmentFingerprint === sFp && fs.existsSync(segOut))) log(T(`↺ ${shot.id} 复用分段`, `↺ ${shot.id} reusing segment`));
-    else await renderSegment({ clip, audio, durationSec, w, h, fps, out: segOut, clipVolume: 0, signal, lang,
+    else {
+      log(T(`🎞 ${shot.id} 分段渲染中（手机 ffmpeg 10–30s，无日志属正常）`, `🎞 ${shot.id} rendering segment (phone ffmpeg 10-30s; silence here is normal)`));
+      await renderSegment({ clip, audio, durationSec, w, h, fps, out: segOut, clipVolume: 0, signal, lang,
       kind: shot.visual?.kind ?? 'video', panReverse: project.shots.indexOf(shot) % 2 === 1, parts });
+    }
     segFiles.push(segOut); shot.status = 'ready'; cursorMs += Math.round(durationSec * 1000);
     shot.render = { audioFingerprint: aFp, segmentFingerprint: sFp, segment: segOut, durationSec, words };
     save();
