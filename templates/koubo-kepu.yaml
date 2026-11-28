@@ -35,7 +35,7 @@ steps:
          {"id": "s1", "text": "这一段要念的口播原文（口语化，1–2 句，8 秒内念完）",
           "visualIntent": "这一段画面想给观众看什么（中文，一句）",
           "query": "english stock footage query, concrete nouns, 3-6 words",
-          "imagePrompt": "english text-to-image prompt: one concrete scene, subject + setting + lighting, 10-20 words",
+          "imagePrompt": "english text-to-image prompt: one concrete scene, subject + setting + lighting, 30-50 words",
           "emphasis": ["要在字幕里高亮的 1–2 个关键词"]}
        ],
        "outro": "收尾一句（结论 + 关注/行动引导）"}

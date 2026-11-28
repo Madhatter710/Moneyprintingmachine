@@ -7,9 +7,9 @@ import path from 'node:path';
  * made every shot after the first fall back to stock. Fallbacks run in sequence.
  */
 const MODELS = {
-  klein4: { url: 'https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b',   body: { width: 1024, height: 1024, steps: 4 } },
-  flux:   { url: 'https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-schnell',     body: { width: 1024, height: 1024, steps: 4 } },
-  klein3: { url: 'https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein', body: { width: 1024, height: 1024, steps: 16 } },
+  klein4: { url: 'https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.2-klein-4b',   body: { width: 768, height: 1344, steps: 4 } },
+  flux:   { url: 'https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux.1-schnell',     body: { width: 768, height: 1344, steps: 4 } },
+  klein3: { url: 'https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein', body: { width: 768, height: 1344, steps: 16 } },
 };
 const ORDER = ['klein4', 'flux', 'klein3'];
 const MIN_GAP = parseInt(process.env.NVIDIA_MIN_GAP_MS || '6500', 10);
