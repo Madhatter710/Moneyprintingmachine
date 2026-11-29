@@ -78,5 +78,5 @@ export async function generateNvidiaStillVideo(prompt, opts = {}, onNotice = () 
 
   const buffer = fs.readFileSync(out);
   onNotice(`✅ clip ${(buffer.length / 1048576).toFixed(2)}MB → ${path.basename(out)}`);
-  return { buffer, mime: 'video/mp4', taskId: `nvidia-still-${stamp.toString(36)}`, seconds: D };
+  return { buffer, url: out, file: out, path: out, mime: 'video/mp4', taskId: `nvidia-still-${stamp.toString(36)}`, seconds: D };
 }

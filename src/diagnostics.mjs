@@ -48,7 +48,7 @@ export async function collectDiagnostics({ lastError = '', doctorFn = null, env 
     '### OpenShorts diagnostics',
     `- OpenShorts ${pkg.version ?? '?'} · engine (agency-orchestrator) ${aoVersion} · install: ${installMode({ env })}`,
     `- ${os.platform()} ${os.release()} ${os.arch()} · Node ${process.versions.node}${process.versions.electron ? ` · Electron ${process.versions.electron}` : ''} · RAM ${Math.round(os.totalmem() / 2 ** 30)} GB · locale ${env.LC_ALL || env.LANG || Intl.DateTimeFormat().resolvedOptions().locale}`,
-    `- script model: ${cfg.text?.provider || '(engine default)'} / ${cfg.text?.model || '-'} · visual check: ${cfg.vision?.provider ? `${cfg.vision.provider} / ${cfg.vision.model}` : 'off'} · voice: ${cfg.tts?.voice ?? '-'}${cfg.tts?.fallback?.provider ? ` (fallback ${cfg.tts.fallback.provider})` : ''}`,
+    `- script model: ${cfg.text?.provider || '(engine default)'} / ${cfg.text?.model || '-'} · visual check: ${cfg.vision?.provider ? `${cfg.vision.provider} / ${cfg.vision.model}` : 'nvidia'} · voice: ${cfg.tts?.voice ?? '-'}${cfg.tts?.fallback?.provider ? ` (fallback ${cfg.tts.fallback.provider})` : ''}`,
     `- keys saved for: ${savedIds.join(', ') || 'none'} · keys from env: ${envKeys.join(', ') || 'none'} · stock: ${[cfg.stock?.pexelsKey && 'pexels', cfg.stock?.pixabayKey && 'pixabay'].filter(Boolean).join(', ') || 'none'}`,
     `- proxy: ${['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy', 'ALL_PROXY', 'all_proxy'].some((k) => env[k]) ? 'yes' : 'no'} · output dir: ${cfg.outputDir}`,
     '', '**Health check**', ...doc.map((i) => `- ${mark[i.status] ?? '•'} ${i.msg}`),

@@ -523,7 +523,7 @@ kaipian.post('/scenes/:id/upload', express.raw({ type: ['image/png', 'image/jpeg
   } catch (e) { cardErr(res, e); }
 });
 
-kaipian.get('/drama/providers', async (_req, res, next) => { try { res.json(await aoProviders()); } catch (e) { next(e); } });
+kaipian.get('/drama/providers', async (_req, res, next) => { try { const p = await aoProviders(); try { const v = p.video; const idOf = (x) => (typeof x === 'string' ? x : (x && (x.id || x.provider))); if (Array.isArray(v)) { if (!v.some((x) => idOf(x) === 'nvidia')) { const s0 = v[0]; const m0 = (s0 && Array.isArray(s0.models) && s0.models[0]) || { id: 'klein4', resolutions: ['720p'], durations: [8] }; v.push(s0 && typeof s0 === 'object' ? { ...s0, id: 'nvidia', provider: 'nvidia', name: 'nvidia', hasKey: true, models: [Object.assign({}, m0, { id: 'klein4' }), Object.assign({}, m0, { id: 'flux' })] } : 'nvidia'); } } else { p.video = ['nvidia']; } } catch (e2) {} res.json(p); } catch (e) { next(e); } });
 // doctor 结果缓存 60s：界面的 refresh() 有十来个调用点（挂载/存 key/每次跑完），
 // 每次都 spawn 一个 Node 跑 ao doctor——出片进行中还在跟渲染抢 CPU，而这个状态
 // 只有装了新东西才会变
