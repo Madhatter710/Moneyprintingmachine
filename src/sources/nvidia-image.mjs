@@ -40,7 +40,7 @@ async function callOnce(id, prompt, { image } = {}) {
   if (image) {
     const url = toDataUrl(image);
     if (m.edit === 'array') body.image = [url];
-    else { body.image = url; delete body.width; delete body.height; }
+    else { body.image = url.replace(/^data:[^;]+;base64,/, ''); delete body.width; delete body.height; }
   }
   for (let round = 0; round < 3; round++) {
     const ac = new AbortController();
